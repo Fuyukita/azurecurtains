@@ -1,0 +1,396 @@
+/* azurecurtains.com v5 · Bound Archive / Zine Spread */
+(function () {
+  "use strict";
+
+  var posts = (window.BLOG_DATA && window.BLOG_DATA.posts) || [];
+  var byDate = {};
+  posts.forEach(function (p) { (byDate[p.date] = byDate[p.date] || []).push(p); });
+  posts.forEach(function (p, i) { p.no = String(i + 1).padStart(2, "0"); });
+
+  var CAT = {
+    game:  { label: "GAME / 游戏",  color: "#1d78c8", mon: "DEC" },
+    anime: { label: "ANIME / 动漫", color: "#6f46d6", mon: "DEC" },
+    note:  { label: "NOTE / 感悟",  color: "#c96a2b", mon: "DEC" }
+  };
+  var MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  function catOf(p) { return CAT[p.category] || CAT.note; }
+  function monOf(date) { return MON[parseInt(date.split("-")[1], 10) - 1] || ""; }
+  function dayOf(date) { return date.split("-")[2]; }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function coverUrl(c) {
+    if (!c) return "";
+    if (/^(https?:|data:|assets\/|\/)/.test(c)) return c;
+    return "assets/covers/" + c;
+  }
+  function isBackfill(p) { return !!(p.written_on && p.written_on > p.date); }
+  function tagsHtml(p, n) {
+    return (p.tags || []).slice(0, n || 3).map(function (t) {
+      return '<span class="tag">#' + esc(t) + "</span>";
+    }).join("");
+  }
+  function ratingHtml(p) {
+    return p.rating ? '<span class="rating">' + esc(p.rating) + '</span>' : "";
+  }
+  function backfillHtml(p) {
+    return isBackfill(p) ? '<span class="backfill">补记</span>' : "";
+  }
+  function videoBadgeHtml(p) {
+    if (!p.video) return "";
+    return '<span class="video-badge">▶ ' + (p.video[0] === "bilibili" ? "B站" : "YT") + '</span>';
+  }
+
+  // ---------- stats & header ----------
+  var counts = { all: posts.length, game: 0, anime: 0, note: 0 };
+  posts.forEach(function (p) { if (counts[p.category] !== undefined) counts[p.category]++; });
+  document.getElementById("top-counter").textContent =
+    "VOL.2026 / " + String(posts.length).padStart(3, "0");
+  document.getElementById("stats").innerHTML =
+    '<div class="hindex all"><b>' + String(counts.all).padStart(2, "0") + '</b><span>总归档</span></div>' +
+    '<div class="hindex game"><b>' + String(counts.game).padStart(2, "0") + '</b><span>游戏</span></div>' +
+    '<div class="hindex anime"><b>' + String(counts.anime).padStart(2, "0") + '</b><span>动漫</span></div>' +
+    '<div class="hindex note"><b>' + String(counts.note).padStart(2, "0") + '</b><span>感悟</span></div>';
+  document.querySelectorAll("[data-count]").forEach(function (el) {
+    el.textContent = counts[el.dataset.count] || 0;
+  });
+
+  // ---------- hero scrapbook collage (朋友拍的照片) ----------
+  var coverPost = posts.find(function (p) { return coverUrl(p.cover); });
+  (function renderCollage() {
+    var el = document.getElementById("hero-collage");
+    var main = "assets/photos/courtyard.jpg";
+    var sub = "assets/photos/sky.jpg";
+    var polaroid = "assets/photos/snowman.jpg";
+    var ticketPost = coverPost || posts[0];
+    var score = coverPost && coverPost.rating ? String(coverPost.rating).padStart(2, "0") : "NO";
+    var filed = ticketPost ? ticketPost.date.replace(/-/g, ".") : "2026.12.01";
+    var ticketDay = ticketPost ? dayOf(ticketPost.date) + "/" + monOf(ticketPost.date) : "01/DEC";
+    var ticketNo = ticketPost ? "NO." + ticketPost.no : "NO.01";
+
+    el.innerHTML =
+      '<div class="scrapboard">' +
+        '<div class="scrap-back"></div>' +
+        '<div class="scrap scrap-main">' +
+          '<span class="tape tape-a"></span>' +
+          '<img src="' + esc(main) + '" alt="朋友拍的：楼下的红砖楼与蓝天">' +
+          '<div class="scrap-meta"><span>FRIEND\'S PHOTO · FILED</span><span>SCRAP 01</span></div>' +
+        '</div>' +
+        '<div class="scrap-polaroid">' +
+          '<span class="tape tape-c"></span>' +
+          '<img src="' + esc(polaroid) + '" alt="朋友拍的：雪地里的巨型雪人">' +
+          '<div class="polaroid-cap">冬天 / 大雪人</div>' +
+        '</div>' +
+        '<div class="scrap scrap-sub">' +
+          '<span class="tape tape-b"></span>' +
+          '<img src="' + esc(sub) + '" alt="朋友拍的：抬头看见的蓝天与白云">' +
+          '<div class="scrap-sub-label">抬头 / 蓝天</div>' +
+        '</div>' +
+        '<div class="scrap-seal"><b>' + esc(score) + '</b><span>SCORE</span></div>' +
+        '<div class="scrap-ticket"><b>' + esc(ticketDay) + '</b><span>' + esc(ticketNo) + '</span></div>' +
+        '<div class="scrap-slip"><small>' + esc(filed) + ' / 本期夹页</small>' +
+          '<strong>' + esc(coverPost ? coverPost.title : "贴一张封面，手账就开张") + '</strong></div>' +
+        '<div class="scrap-note">朋友拍的<br>拿来贴在这里</div>' +
+        '<svg class="scrap-arrow" viewBox="0 0 52 40" fill="none" aria-hidden="true">' +
+          '<path d="M4 34C20 32 34 22 42 6" stroke="#b08857" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"/>' +
+          '<path d="M35 10L43 4L46 14" stroke="#b08857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg>' +
+        '<svg class="scrap-clip" viewBox="0 0 14 42" fill="none" aria-hidden="true">' +
+          '<path d="M4 34V9a4 4 0 0 1 8 0v22a6 6 0 0 1-12 0V10" stroke="#6b7684" stroke-width="1.6" stroke-linecap="round"/>' +
+        '</svg>' +
+        '<div class="scrap-postmark"><span>AZURECURTAINS</span><b>2026</b><span>ARCHIVE</span></div>' +
+      '</div>' +
+      '<div class="collage-caption">FIG. 01 — 手账剪贴页 / 朋友拍的照片 × 3</div>';
+  })();
+
+  // ---------- archive ----------
+  var activeCat = "all";
+  function renderArchive() {
+    var list = posts.filter(function (p) { return activeCat === "all" || p.category === activeCat; });
+    var featWrap = document.getElementById("featured-wrap");
+    var stream = document.getElementById("stream");
+    if (!list.length) {
+      featWrap.innerHTML = "";
+      stream.innerHTML = '<div class="empty-tip">// 这个分类还没有条目</div>';
+      return;
+    }
+
+    // 首篇做整幅跨页（有图用图，纯文字用大号日期排版）
+    var feat = list[0];
+    var fc = catOf(feat);
+    var fcover = coverUrl(feat.cover);
+    var fmedia = fcover
+      ? '<div class="spread-media"><img src="' + esc(fcover) + '" alt=""><span class="spread-tag">FEATURED / ' + String(feat.no).padStart(2, "0") + '</span></div>'
+      : '<div class="spread-quote"><span class="q-mark">“</span><span class="q-day">' + dayOf(feat.date) + '</span><span class="q-mon">' + monOf(feat.date) + ' · ' + feat.date.slice(0,4) + '</span></div>';
+    featWrap.innerHTML =
+      '<article class="feature-spread' + (fcover ? "" : " is-text") + '" data-id="' + esc(feat.id) + '" style="--cat-color:' + fc.color + '">' +
+        fmedia +
+        '<div class="spread-body">' +
+          '<div class="rules"><span class="cat-badge">' + fc.label + '</span>' + ratingHtml(feat) + videoBadgeHtml(feat) + backfillHtml(feat) +
+            '<span style="margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--ink-3)">' + esc(feat.date.replace(/-/g, ".")) + '</span></div>' +
+          '<h2>' + esc(feat.title) + '</h2>' +
+          '<p>' + esc(feat.excerpt) + '</p>' +
+          '<div class="spread-foot">' + tagsHtml(feat, 3) + '<span class="spread-cta">阅读全文 →</span></div>' +
+        '</div>' +
+      '</article>';
+
+    // 其余按 7/5 非对称错落排
+    stream.innerHTML = list.slice(1).map(function (p) {
+      var c = catOf(p);
+      var cv = coverUrl(p.cover);
+      var bigDay = '<div class="big-day"><b>' + dayOf(p.date) + '</b><span>' + monOf(p.date) + ' / ' + p.date.slice(0, 4) + '</span></div>';
+      return '<article class="entry ' + (cv ? "has-cover" : "is-text") + '" data-id="' + esc(p.id) + '" style="--cat-color:' + c.color + '">' +
+        (cv ? '<img class="entry-cover" src="' + esc(cv) + '" alt="">' : "") +
+        '<div class="entry-inner">' +
+          '<div class="entry-head"><span class="cat-dot"></span><span class="cat-name">' + c.label + '</span>' +
+            '<span class="entry-date">NO.' + p.no + ' / ' + esc(p.date.replace(/-/g, ".")) + '</span></div>' +
+          (cv ? "" : bigDay) +
+          '<h3>' + esc(p.title) + '</h3>' +
+          '<p class="entry-excerpt">' + esc(p.excerpt) + '</p>' +
+          '<div class="entry-foot">' + tagsHtml(p) + ratingHtml(p) + videoBadgeHtml(p) + backfillHtml(p) + '</div>' +
+        '</div></article>';
+    }).join("");
+  }
+
+  // ---------- progress ----------
+  var progress = document.getElementById("progress");
+  function updateProgress() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + "%";
+  }
+  window.addEventListener("scroll", updateProgress, { passive: true });
+
+  // ---------- calendar ----------
+  var today = new Date();
+  var curY = today.getFullYear();
+  var curM = today.getMonth();
+  var EN_MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var calTitle = document.getElementById("cal-title");
+  var calSub = document.getElementById("cal-sub");
+  var calGrid = document.getElementById("cal-grid");
+
+  function fmtDate(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function renderCalendar() {
+    calTitle.textContent = curY + " / " + String(curM + 1).padStart(2, "0");
+    var first = new Date(curY, curM, 1);
+    var start = (first.getDay() + 6) % 7;
+    var days = new Date(curY, curM + 1, 0).getDate();
+    var prevDays = new Date(curY, curM, 0).getDate();
+    var cells = ["一", "二", "三", "四", "五", "六", "日"].map(function (w) {
+      return '<div class="cal-weekday">' + w + "</div>";
+    }).join("");
+    var rows = Math.ceil((start + days) / 7) * 7;
+    var todayKey = fmtDate(today);
+    var prefix = curY + "-" + String(curM + 1).padStart(2, "0") + "-";
+    var monthCount = 0;
+
+    for (var i = 0; i < rows; i++) {
+      if (i < start) {
+        cells += '<div class="cal-cell empty"><span class="day-num">' + (prevDays - start + i + 1) + "</span></div>";
+        continue;
+      }
+      var day = i - start + 1;
+      if (day > days) {
+        cells += '<div class="cal-cell empty"><span class="day-num">' + (day - days) + "</span></div>";
+        continue;
+      }
+      var key = prefix + String(day).padStart(2, "0");
+      var list = byDate[key] || [];
+      monthCount += list.length;
+      var cls = "cal-cell" + (list.length ? " has-post" : "") + (key === todayKey ? " is-today" : "");
+      var inner = '<span class="day-num">' + day + "</span>";
+      if (list.length) {
+        inner += '<div class="cal-chip" style="--cat-color:' + catOf(list[0]).color + '">' + esc(list[0].title) + "</div>";
+        if (list.length > 1) inner += '<div class="cal-more">+' + (list.length - 1) + " more</div>";
+        cells += '<div class="' + cls + '" data-id="' + esc(list[0].id) + '">' + inner + "</div>";
+      } else {
+        cells += '<div class="' + cls + '">' + inner + "</div>";
+      }
+    }
+    calGrid.innerHTML = cells;
+    calSub.textContent = EN_MONTH[curM] + " · " + monthCount + " entries";
+  }
+
+  // ---------- timeline ----------
+  function renderTimeline() {
+    var el = document.getElementById("timeline");
+    if (!posts.length) { el.innerHTML = '<div class="empty-tip">// 还没有条目</div>'; return; }
+    el.innerHTML = posts.map(function (p) {
+      var c = catOf(p);
+      var parts = p.date.split("-");
+      var back = isBackfill(p) ? '<span class="back">补记于 ' + p.written_on + "</span>" : "";
+      return '<article class="tl-item" data-id="' + esc(p.id) + '" style="--cat-color:' + c.color + '">' +
+        '<div><div class="tl-date">' + parts[1] + "." + parts[2] + '</div><div class="tl-year">' + parts[0] + ' / NO.' + p.no + '</div></div>' +
+        '<div><h3 class="tl-title">' + esc(p.title) + '</h3>' +
+        '<p class="tl-excerpt">' + esc(p.excerpt) + '</p>' +
+        '<div class="tl-meta"><span class="cat-badge">' + c.label + '</span>' + tagsHtml(p, 4) + back + "</div></div></article>";
+    }).join("");
+  }
+
+  // ---------- reader ----------
+  var backdrop = document.getElementById("reader-backdrop");
+  function openPost(id) {
+    var p = posts.find(function (x) { return x.id === id; });
+    if (!p) return;
+    var c = catOf(p);
+    var meta = "NO." + p.no + " &nbsp;/&nbsp; " + c.label + " &nbsp;/&nbsp; " + p.date.replace(/-/g, ".") +
+      (p.rating ? " &nbsp;/&nbsp; " + esc(p.rating) + "/10" : "") +
+      (p.video ? (p.video[0] === "bilibili" ? " &nbsp;/&nbsp; B站视频" : " &nbsp;/&nbsp; YouTube视频") : "");
+    document.getElementById("reader-meta").innerHTML = meta;
+    document.getElementById("reader-title").textContent = p.title;
+    document.getElementById("reader-body").innerHTML = p.html;
+    document.getElementById("reader-tags").textContent = (p.tags || []).map(function (t) { return "#" + t; }).join("   ");
+    var note = document.getElementById("reader-backfill");
+    if (isBackfill(p)) {
+      note.style.display = "block";
+      note.textContent = "补记 · 写于 " + p.written_on + "，归入 " + p.date;
+    } else {
+      note.style.display = "none";
+    }
+    backdrop.classList.add("open");
+    backdrop.scrollTop = 0;
+    if (location.hash !== "#post/" + id) history.replaceState(null, "", "#post/" + id);
+  }
+  function closePost() {
+    backdrop.classList.remove("open");
+    if (location.hash.indexOf("#post/") === 0) history.replaceState(null, "", location.pathname + location.search);
+  }
+  document.getElementById("reader-close").addEventListener("click", closePost);
+  backdrop.addEventListener("click", function (e) { if (e.target === backdrop) closePost(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePost(); });
+
+  // 视频票根：点击后才插入第三方播放器，避免首屏加载外部脚本
+  document.getElementById("reader-body").addEventListener("click", function (e) {
+    var btn = e.target.closest(".video-play");
+    if (!btn) return;
+    var box = btn.closest(".video-frame");
+    if (!box) return;
+    var plat = box.getAttribute("data-platform") || "bilibili";
+    var vid = box.getAttribute("data-vid") || "";
+    var page = parseInt(box.getAttribute("data-page") || "1", 10) || 1;
+    var src = plat === "bilibili"
+      ? "https://player.bilibili.com/player.html?bvid=" + encodeURIComponent(vid) +
+        "&page=" + page + "&high_quality=1&danmaku=0"
+      : "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(vid);
+    var allow = plat === "bilibili"
+      ? "autoplay; fullscreen; picture-in-picture"
+      : "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+    var frame = document.createElement("iframe");
+    frame.src = src;
+    frame.title = plat.toUpperCase() + " / " + vid;
+    frame.setAttribute("allow", allow);
+    frame.setAttribute("allowfullscreen", "");
+    frame.setAttribute("frameborder", "0");
+    box.replaceChild(frame, btn);
+  });
+
+  // ---------- events ----------
+  ["featured-wrap", "stream"].forEach(function (id) {
+    document.getElementById(id).addEventListener("click", function (e) {
+      var el = e.target.closest("[data-id]");
+      if (el) openPost(el.dataset.id);
+    });
+  });
+  calGrid.addEventListener("click", function (e) {
+    var el = e.target.closest(".has-post");
+    if (el) openPost(el.dataset.id);
+  });
+  document.getElementById("timeline").addEventListener("click", function (e) {
+    var el = e.target.closest(".tl-item");
+    if (el) openPost(el.dataset.id);
+  });
+  document.getElementById("cal-prev").addEventListener("click", function () {
+    curM--; if (curM < 0) { curM = 11; curY--; } renderCalendar();
+  });
+  document.getElementById("cal-next").addEventListener("click", function () {
+    curM++; if (curM > 11) { curM = 0; curY++; } renderCalendar();
+  });
+  document.getElementById("cal-today").addEventListener("click", function () {
+    curY = today.getFullYear(); curM = today.getMonth(); renderCalendar();
+  });
+
+  var navItems = document.querySelectorAll(".nav-item");
+  function setView(v) {
+    navItems.forEach(function (x) { x.classList.toggle("active", x.dataset.view === v); });
+    document.querySelectorAll(".view").forEach(function (s) { s.classList.toggle("active", s.id === "view-" + v); });
+  }
+  navItems.forEach(function (a) {
+    a.addEventListener("click", function () { setView(a.dataset.view); });
+  });
+  document.querySelectorAll(".filter").forEach(function (b) {
+    b.addEventListener("click", function () {
+      activeCat = b.dataset.cat;
+      document.querySelectorAll(".filter").forEach(function (x) { x.classList.toggle("active", x === b); });
+      setView("archive");
+      renderArchive();
+    });
+  });
+
+  // ---------- netease cloud music corner ----------
+  (function musicCorner() {
+    var corner = document.getElementById("music-corner");
+    var toggle = document.getElementById("music-toggle");
+    var drawer = document.getElementById("music-drawer");
+    var slot = document.getElementById("music-slot");
+    var close = document.getElementById("music-close");
+    var type = document.body.getAttribute("data-ncm-type") || "0";
+    var DEFAULT_NCM_ID = "3098275264";
+    var id = (document.body.getAttribute("data-ncm-id") || DEFAULT_NCM_ID).trim();
+    var mq = window.matchMedia("(max-width: 720px)");
+    var loaded = false;
+
+    function ncmSrc() {
+      if (!id) return "";
+      var host = mq.matches
+        ? "https://music.163.com/m/outchain/player"
+        : "https://music.163.com/outchain/player";
+      var param = (type === "2" || type === "3") ? "id" : "ids";
+      return host + "?" + param + "=" + encodeURIComponent(id) + "&type=" + encodeURIComponent(type);
+    }
+    function loadFrame() {
+      if (loaded) return;
+      loaded = true;
+      if (!id) {
+        slot.innerHTML = '<div class="music-empty">还没配置歌单。<br>在 <code>index.html</code> 的 <code>&lt;body data-ncm-id="..."&gt;</code> 填入网易云歌单 ID。</div>';
+        return;
+      }
+      var frame = document.createElement("iframe");
+      frame.src = ncmSrc();
+      frame.title = "网易云音乐外链播放器";
+      frame.setAttribute("frameborder", "0");
+      frame.setAttribute("allow", "autoplay");
+      slot.appendChild(frame);
+    }
+    toggle.addEventListener("click", function () {
+      var isOpen = drawer.classList.toggle("open");
+      drawer.setAttribute("aria-hidden", isOpen ? "false" : "true");
+      corner.classList.toggle("on", isOpen);
+      if (isOpen) loadFrame();
+    });
+    close.addEventListener("click", function () {
+      drawer.classList.remove("open");
+      drawer.setAttribute("aria-hidden", "true");
+      corner.classList.remove("on");
+    });
+    function onBreakpoint() {
+      if (!loaded || !id) return;
+      var frame = slot.querySelector("iframe");
+      if (!frame) return;
+      var want = ncmSrc();
+      if (frame.getAttribute("src") !== want) frame.setAttribute("src", want);
+    }
+    if (mq.addEventListener) mq.addEventListener("change", onBreakpoint);
+    else if (mq.addListener) mq.addListener(onBreakpoint);
+  })();
+
+  renderArchive();
+  renderCalendar();
+  renderTimeline();
+  updateProgress();
+  if (location.hash.indexOf("#post/") === 0) openPost(location.hash.slice(6));
+})();
