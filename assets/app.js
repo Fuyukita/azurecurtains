@@ -383,7 +383,6 @@
       frame.src = ncmSrc();
       frame.title = "网易云音乐外链播放器";
       frame.setAttribute("frameborder", "0");
-      frame.setAttribute("allow", "autoplay");
       slot.appendChild(frame);
     }
     toggle.addEventListener("click", function () {
@@ -396,6 +395,9 @@
       drawer.classList.remove("open");
       drawer.setAttribute("aria-hidden", "true");
       corner.classList.remove("on");
+      // 关闭即卸载播放器，确保声音立刻停掉
+      slot.innerHTML = "";
+      loaded = false;
     });
     function onBreakpoint() {
       if (!loaded || !id) return;
