@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>蔚蓝窗帘 · 个人存档册</title>
   <meta name="description" content="游戏、动漫与偶尔的念头。有灵感才记，补写也放回那一天。">
-  <link rel="stylesheet" href="assets/style.css?v=14">
+  <link rel="stylesheet" href="assets/style.css?v=15">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
-<body data-ncm-type="0" data-ncm-id="3098275264">
+<body data-ncm-type="0" data-ncm-id="">
   <div class="binding" aria-hidden="true"><span>AZURECURTAINS / NO.001</span></div>
   <div class="progress" id="progress"></div>
 
@@ -145,7 +145,8 @@
         <button class="music-close" id="music-close" title="收起">×</button>
       </div>
       <div class="music-slot" id="music-slot"></div>
-      <div class="music-hint" id="music-hint">点开才加载 · 收起即停 · 换歌单找我</div>
+      <div class="music-list" id="music-list"></div>
+      <div class="music-hint" id="music-hint">点一首才加载 · 收起即停 · 换歌找我</div>
     </div>
     <button class="music-toggle" id="music-toggle" title="打开音乐（不自动播放）">
       <span class="vinyl"><i></i></span>
@@ -169,7 +170,17 @@
     </article>
   </div>
 
+  <script type="application/json" id="ncm-songs">
+  [
+    {"id":"1409926323","name":"Louie Louie","artist":"The Kingsmen"},
+    {"id":"3561707","name":"You Really Got Me","artist":"The Kinks"},
+    {"id":"22664764","name":"メトロノーム","artist":"toe"},
+    {"id":"1993095199","name":"Reverie","artist":"Polyphia"},
+    {"id":"642458","name":"まきばアリス！","artist":"坂本真綾"},
+    {"id":"1634108","name":"Красно-желтые дни","artist":"Кино"}
+  ]
+  </script>
   <script src="assets/data.js"></script>
-  <script src="assets/app.js?v=15"></script>
+  <script src="assets/app.js?v=16"></script>
 </body>
 </html>

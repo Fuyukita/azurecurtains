@@ -357,57 +357,101 @@
     var toggle = document.getElementById("music-toggle");
     var drawer = document.getElementById("music-drawer");
     var slot = document.getElementById("music-slot");
+    var listEl = document.getElementById("music-list");
     var close = document.getElementById("music-close");
     var type = document.body.getAttribute("data-ncm-type") || "0";
-    var DEFAULT_NCM_ID = "3098275264";
-    var id = (document.body.getAttribute("data-ncm-id") || DEFAULT_NCM_ID).trim();
+    var id = (document.body.getAttribute("data-ncm-id") || "").trim();
     var mq = window.matchMedia("(max-width: 720px)");
-    var loaded = false;
+    var songs = [];
+    try {
+      songs = JSON.parse(document.getElementById("ncm-songs").textContent) || [];
+    } catch (e) { songs = []; }
+    var activeSong = null;
 
-    function ncmSrc() {
-      if (!id) return "";
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, function (c) {
+        return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+      });
+    }
+    function playerSrc(t, sid) {
       var host = mq.matches
         ? "https://music.163.com/m/outchain/player"
         : "https://music.163.com/outchain/player";
-      var param = (type === "2" || type === "3") ? "id" : "ids";
-      return host + "?" + param + "=" + encodeURIComponent(id) + "&type=" + encodeURIComponent(type);
+      var param = (t === "2" || t === "3") ? "id" : "ids";
+      return host + "?" + param + "=" + encodeURIComponent(sid) + "&type=" + encodeURIComponent(t);
     }
-    function loadFrame() {
-      if (loaded) return;
-      loaded = true;
-      if (!id) {
-        slot.innerHTML = '<div class="music-empty">还没配置歌单。<br>在 <code>index.html</code> 的 <code>&lt;body data-ncm-id="..."&gt;</code> 填入网易云歌单 ID。</div>';
-        return;
-      }
+    function stop() {
+      slot.innerHTML = "";
+      corner.classList.remove("playing");
+      if (activeSong) { activeSong.classList.remove("on"); activeSong = null; }
+    }
+    function playTrack(sid, btn) {
+      slot.innerHTML = "";
+      if (activeSong) activeSong.classList.remove("on");
+      activeSong = btn;
+      btn.classList.add("on");
       var frame = document.createElement("iframe");
-      frame.src = ncmSrc();
+      frame.src = playerSrc("2", sid);
       frame.title = "网易云音乐外链播放器";
       frame.setAttribute("frameborder", "0");
       slot.appendChild(frame);
+      corner.classList.add("playing");
+    }
+    function renderList() {
+      if (!listEl || !songs.length) return;
+      listEl.innerHTML = songs.map(function (s, i) {
+        return '<button class="music-track" type="button" data-id="' + esc(s.id) + '">' +
+          '<span class="track-no">' + (i < 9 ? "0" : "") + (i + 1) + '</span>' +
+          '<span class="track-name">' + esc(s.name) + '</span>' +
+          '<span class="track-artist">' + esc(s.artist) + '</span>' +
+          '</button>';
+      }).join("");
+      listEl.addEventListener("click", function (e) {
+        var btn = e.target.closest(".music-track");
+        if (!btn) return;
+        playTrack(btn.getAttribute("data-id"), btn);
+      });
+    }
+    function loadFrame() {
+      if (songs.length) {
+        slot.innerHTML = '<div class="music-empty">从下面挑一首。<br>不点就不会响。</div>';
+        return;
+      }
+      if (!id) {
+        slot.innerHTML = '<div class="music-empty">还没配置歌单。<br>把网易云歌单链接发我就行。</div>';
+        return;
+      }
+      var frame = document.createElement("iframe");
+      frame.src = playerSrc(type, id);
+      frame.title = "网易云音乐外链播放器";
+      frame.setAttribute("frameborder", "0");
+      slot.appendChild(frame);
+      corner.classList.add("playing");
     }
     toggle.addEventListener("click", function () {
       var isOpen = drawer.classList.toggle("open");
       drawer.setAttribute("aria-hidden", isOpen ? "false" : "true");
       corner.classList.toggle("on", isOpen);
       if (isOpen) loadFrame();
+      else stop();
     });
     close.addEventListener("click", function () {
       drawer.classList.remove("open");
       drawer.setAttribute("aria-hidden", "true");
       corner.classList.remove("on");
-      // 关闭即卸载播放器，确保声音立刻停掉
-      slot.innerHTML = "";
-      loaded = false;
+      stop();
     });
     function onBreakpoint() {
-      if (!loaded || !id) return;
       var frame = slot.querySelector("iframe");
       if (!frame) return;
-      var want = ncmSrc();
-      if (frame.getAttribute("src") !== want) frame.setAttribute("src", want);
+      var want = activeSong
+        ? playerSrc("2", activeSong.getAttribute("data-id"))
+        : playerSrc(type, id);
+      if (want && frame.getAttribute("src") !== want) frame.setAttribute("src", want);
     }
     if (mq.addEventListener) mq.addEventListener("change", onBreakpoint);
     else if (mq.addListener) mq.addListener(onBreakpoint);
+    renderList();
   })();
 
   renderArchive();

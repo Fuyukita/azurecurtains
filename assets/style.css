@@ -764,6 +764,26 @@ main, .footer, .topbar { position: relative; z-index: 1; }
   border: 1px dashed var(--line-hi);
 }
 .music-empty code { font-family: var(--mono); font-size: 11px; color: var(--red); }
+.music-list {
+  margin-top: 8px;
+  border-top: 1px solid var(--line-hi);
+  max-height: 216px; overflow-y: auto;
+}
+.music-track {
+  display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 6px;
+  width: 100%; padding: 6px 4px;
+  border: 0; border-bottom: 1px dashed var(--line-hi);
+  background: transparent; color: var(--ink); cursor: pointer; text-align: left;
+  font-family: inherit; font-size: 11px;
+}
+.music-track:hover, .music-track.on { background: #e4f1fb; }
+.music-track.on .track-no { color: var(--red); }
+.track-no { font-family: var(--mono); font-size: 9px; color: var(--ink-3); }
+.track-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.track-artist {
+  font-family: var(--mono); font-size: 9px; color: var(--ink-3);
+  max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .music-hint {
   margin-top: 8px;
   font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.08em;
@@ -791,7 +811,7 @@ main, .footer, .topbar { position: relative; z-index: 1; }
   background: var(--red);
   border: 2px solid #f4efe6;
 }
-.music-corner.on .vinyl { animation: spin 5s linear infinite; }
+.music-corner.playing .vinyl { animation: spin 5s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .music-label {
   font-family: var(--mono); font-size: 10px; font-weight: 700;
