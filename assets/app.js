@@ -636,10 +636,34 @@
     }).join("");
   }
 
+  // ---------- guestbook: letter box (mailto, no third party) ----------
+  function initLetterBox() {
+    var cfgEl = document.getElementById("letter-config");
+    var btn = document.getElementById("letter-send");
+    var hint = document.getElementById("letter-hint");
+    if (!cfgEl || !btn || !hint) return;
+    var to = "";
+    try {
+      var b64 = (JSON.parse(cfgEl.textContent) || {}).to_b64 || "";
+      to = b64 ? atob(b64) : "";
+    } catch (e) { to = ""; }
+    if (!to || to.indexOf("@") < 0) {
+      btn.classList.add("disabled");
+      btn.removeAttribute("href");
+      hint.textContent = "信箱地址待装好";
+      return;
+    }
+    var subject = "给蔚蓝窗帘的一封信";
+    var body = "你好：\n\n\n\n——\n（写完直接寄出就好）";
+    btn.href = "mailto:" + to + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    hint.textContent = "点开就是写信 · 不发也不催";
+  }
+
   renderArchive();
   renderCalendar();
   renderTimeline();
   renderGuestbook();
+  initLetterBox();
   updateProgress();
   if (location.hash.indexOf("#post/") === 0) openPost(location.hash.slice(6));
 })();
