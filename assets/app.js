@@ -93,7 +93,7 @@
         '<div class="scrap-ticket"><b>' + esc(ticketDay) + '</b><span>' + esc(ticketNo) + '</span></div>' +
         '<div class="scrap-slip"><small>' + esc(coverPost ? filed + ' / 本期夹页' : '留白 / 等手写') + '</small>' +
           '<strong>' + esc(coverPost ? coverPost.title : '这一页，等自己写') + '</strong></div>' +
-        '<div class="scrap-note">朋友拍的<br>拿来贴在这里</div>' +
+        '<div class="scrap-note">同样的地方，<br>有人会当作风景，<br>有人会视为背景。</div>' +
         '<svg class="scrap-arrow" viewBox="0 0 52 40" fill="none" aria-hidden="true">' +
           '<path d="M4 34C20 32 34 22 42 6" stroke="#b08857" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"/>' +
           '<path d="M35 10L43 4L46 14" stroke="#b08857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
