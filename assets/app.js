@@ -66,7 +66,7 @@
     var sub = "assets/photos/sky.jpg";
     var polaroid = "assets/photos/snowman.jpg";
     var ticketPost = coverPost || posts[0];
-    var score = coverPost && coverPost.rating ? String(coverPost.rating).padStart(2, "0") : "NO";
+    var score = coverPost && coverPost.rating ? String(coverPost.rating).padStart(2, "0") : "";
     var filed = ticketPost ? ticketPost.date.replace(/-/g, ".") : "2026.12.01";
     var ticketDay = ticketPost ? dayOf(ticketPost.date) + "/" + monOf(ticketPost.date) : "01/DEC";
     var ticketNo = ticketPost ? "NO." + ticketPost.no : "NO.01";
@@ -89,10 +89,10 @@
           '<img src="' + esc(sub) + '" alt="朋友拍的：抬头看见的蓝天与白云">' +
           '<div class="scrap-sub-label">抬头 / 蓝天</div>' +
         '</div>' +
-        '<div class="scrap-seal"><b>' + esc(score) + '</b><span>SCORE</span></div>' +
+        (score ? '<div class="scrap-seal"><b>' + esc(score) + '</b><span>SCORE</span></div>' : '') +
         '<div class="scrap-ticket"><b>' + esc(ticketDay) + '</b><span>' + esc(ticketNo) + '</span></div>' +
-        '<div class="scrap-slip"><small>' + esc(filed) + ' / 本期夹页</small>' +
-          '<strong>' + esc(coverPost ? coverPost.title : "贴一张封面，手账就开张") + '</strong></div>' +
+        '<div class="scrap-slip"><small>' + esc(coverPost ? filed + ' / 本期夹页' : '留白 / 等手写') + '</small>' +
+          '<strong>' + esc(coverPost ? coverPost.title : '这一页，等自己写') + '</strong></div>' +
         '<div class="scrap-note">朋友拍的<br>拿来贴在这里</div>' +
         '<svg class="scrap-arrow" viewBox="0 0 52 40" fill="none" aria-hidden="true">' +
           '<path d="M4 34C20 32 34 22 42 6" stroke="#b08857" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"/>' +
