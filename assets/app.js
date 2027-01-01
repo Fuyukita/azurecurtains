@@ -10,6 +10,8 @@
   var CAT = {
     game:  { label: "GAME / 游戏",  color: "#1d78c8", mon: "DEC" },
     anime: { label: "ANIME / 动漫", color: "#6f46d6", mon: "DEC" },
+    movie: { label: "MOVIE / 电影", color: "#2d8a8a", mon: "DEC" },
+    book:  { label: "BOOK / 书",   color: "#c94a3f", mon: "DEC" },
     note:  { label: "NOTE / 感悟",  color: "#c96a2b", mon: "DEC" }
   };
   var MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
@@ -203,18 +205,25 @@
       var key = prefix + String(day).padStart(2, "0");
       var list = byDate[key] || [];
       monthCount += list.length;
-      var cls = "cal-cell" + (list.length ? " has-post" : "") + (key === todayKey ? " is-today" : "");
+      var n = list.length;
+      var heat = n >= 3 ? " heat-3" : (n === 2 ? " heat-2" : (n === 1 ? " heat-1" : ""));
+      var cls = "cal-cell" + (n ? " has-post" + heat : "") + (key === todayKey ? " is-today" : "");
       var inner = '<span class="day-num">' + day + "</span>";
-      if (list.length) {
-        inner += '<div class="cal-chip" style="--cat-color:' + catOf(list[0]).color + '">' + esc(list[0].title) + "</div>";
-        if (list.length > 1) inner += '<div class="cal-more">+' + (list.length - 1) + " more</div>";
+      if (n) {
+        var show = n >= 3 ? 2 : n;
+        for (var j = 0; j < show; j++) {
+          inner += '<div class="cal-chip" data-id="' + esc(list[j].id) + '" style="--cat-color:' + catOf(list[j]).color + '">' + esc(list[j].title) + "</div>";
+        }
+        if (n > show) {
+          inner += '<div class="cal-more" data-more="' + esc(list.slice(show).map(function (x) { return x.id; }).join(",")) + '">+' + (n - show) + " more</div>";
+        }
         cells += '<div class="' + cls + '" data-id="' + esc(list[0].id) + '">' + inner + "</div>";
       } else {
         cells += '<div class="' + cls + '">' + inner + "</div>";
       }
     }
     calGrid.innerHTML = cells;
-    calSub.textContent = EN_MONTH[curM] + " · " + monthCount + " entries";
+    calSub.textContent = EN_MONTH[curM] + " · " + monthCount + " entries · 色深＝当日篇数";
   }
 
   // ---------- timeline ----------
@@ -298,6 +307,16 @@
     });
   });
   calGrid.addEventListener("click", function (e) {
+    var chip = e.target.closest(".cal-chip[data-id]");
+    if (chip) { openPost(chip.dataset.id); return; }
+    var more = e.target.closest(".cal-more[data-more]");
+    if (more) {
+      var ids = more.dataset.more.split(",");
+      var idx = parseInt(more.dataset.idx || "0", 10);
+      more.dataset.idx = String((idx + 1) % ids.length);
+      openPost(ids[idx]);
+      return;
+    }
     var el = e.target.closest(".has-post");
     if (el) openPost(el.dataset.id);
   });

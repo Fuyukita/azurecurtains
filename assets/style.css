@@ -669,7 +669,21 @@ main, .footer, .topbar { position: relative; z-index: 1; }
   border-left: 3px solid var(--cat-color, var(--red));
   padding-left: 8px;
 }
-.cal-more { font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+.cal-more { font-family: var(--mono); font-size: 10px; color: var(--ink-3); cursor: pointer; }
+.cal-more:hover { color: var(--red); }
+/* 发文热力：同一天写得越多，格子颜色越深 */
+.cal-cell.heat-1 { background: #e4f1fb; }
+.cal-cell.heat-2 { background: #b9dcf5; }
+.cal-cell.heat-3 { background: #79bce9; }
+.cal-cell.heat-1:hover, .cal-cell.heat-2:hover, .cal-cell.heat-3:hover { filter: brightness(0.96); }
+.cal-cell.heat-1 .day-num, .cal-cell.heat-2 .day-num, .cal-cell.heat-3 .day-num { color: #123654; }
+.cal-cell.heat-2 .cal-chip, .cal-cell.heat-3 .cal-chip { -webkit-line-clamp: 1; }
+.heat-legend { display: flex; align-items: center; gap: 5px; margin-top: 8px; font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
+.heat-legend i { width: 13px; height: 13px; display: inline-block; border: 1px solid rgba(23,33,47,.09); }
+.heat-legend .h0 { background: var(--card); }
+.heat-legend .h1 { background: #e4f1fb; }
+.heat-legend .h2 { background: #b9dcf5; }
+.heat-legend .h3 { background: #79bce9; }
 
 /* ---------------- TIMELINE ---------------- */
 .timeline { border-top: 1px solid var(--line-hi); }
