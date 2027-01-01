@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>蔚蓝窗帘 · 个人存档册</title>
   <meta name="description" content="游戏、动漫与偶尔的念头。有灵感才记，补写也放回那一天。">
-  <link rel="stylesheet" href="assets/style.css?v=16">
+  <link rel="stylesheet" href="assets/style.css?v=17">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body data-ncm-type="0" data-ncm-id="">
@@ -24,6 +24,7 @@
         <a class="nav-item" data-view="calendar"><em>02</em> 日历</a>
         <a class="nav-item" data-view="timeline"><em>03</em> 时间轴</a>
         <a class="nav-item" data-view="about"><em>04</em> 关于</a>
+        <a class="nav-item" data-view="guestbook"><em>05</em> 留言</a>
       </nav>
       <span class="issue" id="top-counter">VOL.2026 / 000</span>
     </div>
@@ -142,6 +143,24 @@
             <div class="about-meta">AZURECURTAINS.COM · LOCAL MARKDOWN → STATIC BUILD · 2026</div>
           </div>
         </div>
+
+        <div class="view" id="view-guestbook">
+          <div class="chapter-head">
+            <span class="ch-no">05</span>
+            <span class="ch-title">留言板</span>
+            <i></i>
+            <span class="ch-meta">GUESTBOOK</span>
+          </div>
+          <div class="guestbook" id="guestbook">
+            <div class="gb-pending" id="gb-pending">
+              <div class="gb-stamp">NOT OPEN YET</div>
+              <h2>这一页还没开张。</h2>
+              <p>留言板要挂在 GitHub Discussions 上，不额外花服务器钱。主人开一下就能聊，开了之后这里会自动出现输入框。</p>
+              <p class="gb-tip">需要 GitHub 账号才能留言，正好挡掉广告机器人。</p>
+            </div>
+            <div class="gb-frame" id="giscus" hidden></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -157,6 +176,7 @@
         <a class="footer-beian" href="https://beian.miit.gov.cn" target="_blank" rel="noopener" title="工信部 ICP/IP 地址/域名信息备案管理系统">京ICP备2023000539号-1</a>
       </div>
       <div class="footer-right">
+        <span class="footer-count" title="不蒜子访客统计">访客 <b id="busuanzi_value_site_uv">–</b> · 阅读 <b id="busuanzi_value_site_pv">–</b></span>
         <span class="footer-stamp">NO.001 · VOL.2026</span>
         <span class="footer-copy">© 2026</span>
       </div>
@@ -209,5 +229,6 @@
   </script>
   <script src="assets/data.js"></script>
   <script src="assets/app.js?v=17"></script>
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </body>
 </html>
