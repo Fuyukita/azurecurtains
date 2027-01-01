@@ -615,9 +615,31 @@
     renderList();
   })();
 
+  // ---------- guestbook: hand-written notes ----------
+  function renderGuestbook() {
+    var wrap = document.getElementById("gb-notes");
+    var raw = document.getElementById("guestbook-entries");
+    if (!wrap || !raw) return;
+    var entries = [];
+    try { entries = JSON.parse(raw.textContent) || []; } catch (e) { entries = []; }
+    if (!entries.length) {
+      wrap.innerHTML = '<div class="gb-note"><div class="gb-note-head"><span>NO.001</span><span>BLANK PAGE</span></div>' +
+        '<p class="gb-note-text gb-note-empty">这一格还空着。第一条留话，等朋友发来。</p></div>';
+      return;
+    }
+    wrap.innerHTML = entries.map(function (x, i) {
+      var no = "NO." + String(entries.length - i).padStart(3, "0");
+      return '<div class="gb-note"><div class="gb-note-head">' +
+        '<span class="gb-note-from">' + esc(x.from || "朋友") + '</span>' +
+        '<span>' + esc(x.date || "") + ' · ' + no + '</span></div>' +
+        '<p class="gb-note-text">' + esc(x.text || "") + '</p></div>';
+    }).join("");
+  }
+
   renderArchive();
   renderCalendar();
   renderTimeline();
+  renderGuestbook();
   updateProgress();
   if (location.hash.indexOf("#post/") === 0) openPost(location.hash.slice(6));
 })();

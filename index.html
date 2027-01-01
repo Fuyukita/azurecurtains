@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>蔚蓝窗帘 · 个人存档册</title>
   <meta name="description" content="游戏、动漫与偶尔的念头。有灵感才记，补写也放回那一天。">
-  <link rel="stylesheet" href="assets/style.css?v=4be497f7">
+  <link rel="stylesheet" href="assets/style.css?v=436ba97a">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body data-ncm-type="0" data-ncm-id="">
@@ -152,14 +152,15 @@
             <span class="ch-meta">GUESTBOOK</span>
           </div>
           <div class="guestbook" id="guestbook">
-            <div class="gb-pending" id="gb-pending">
-              <div class="gb-stamp">NOT OPEN YET</div>
-              <h2>这一页还没开张。</h2>
-              <p>留言板要挂在 GitHub Discussions 上，不额外花服务器钱。主人开一下就能聊，开了之后这里会自动出现输入框。</p>
-              <p class="gb-tip">需要 GitHub 账号才能留言，正好挡掉广告机器人。</p>
+            <div class="gb-pending">
+              <div class="gb-stamp">GUESTBOOK · OPEN</div>
+              <h2>留一句吧。</h2>
+              <p>这个站只给朋友看。想留话，直接发我，我抄到这一页上，按日期贴好。</p>
+              <p class="gb-tip">不挂评论系统，不用注册账号，也没有广告机器人。</p>
             </div>
-            <div class="gb-frame" id="giscus" hidden></div>
+            <div class="gb-notes" id="gb-notes"></div>
           </div>
+          <script type="application/json" id="guestbook-entries">[]</script>
         </div>
       </div>
     </section>
@@ -354,7 +355,7 @@
   ]
   </script>
   <script src="assets/data.js?v=98670226"></script>
-  <script src="assets/app.js?v=264cf0af"></script>
+  <script src="assets/app.js?v=6b8f5f1a"></script>
   <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </body>
 </html>
