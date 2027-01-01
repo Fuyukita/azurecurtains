@@ -1157,8 +1157,12 @@ main, .footer, .topbar { position: relative; z-index: 1; }
 .scrap-postmark { right: 30%; bottom: -10px; width: 68px; height: 68px; }
 .scrap-ticket { bottom: 152px; width: 92px; }
 .scrap-ticket b { font-size: 18px; }
-.scrap-slip { bottom: 10px; }
-.scrap-slip small { color: #6d8496; }
+.scrap-slip { bottom: 10px; max-width: 300px; padding: 10px 15px 11px 14px; }
+.scrap-slip small {
+  font-family: var(--sans); font-size: 11.5px; font-weight: 500;
+  letter-spacing: 0.01em; line-height: 1.55; color: var(--ink-2); margin-bottom: 6px;
+}
+.scrap-slip strong { font-size: 16px; line-height: 1.45; }
 
 @media (max-width: 980px) {
   .footer-mark { right: 45%; }

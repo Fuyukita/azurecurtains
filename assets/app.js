@@ -25,6 +25,7 @@
   function coverUrl(c) {
     if (!c) return "";
     if (/^(https?:|data:|assets\/|\/)/.test(c)) return c;
+    if (/^(covers|photos)\//.test(c)) return "assets/" + c;
     return "assets/covers/" + c;
   }
   function isBackfill(p) { return !!(p.written_on && p.written_on > p.date); }
@@ -91,8 +92,8 @@
         '</div>' +
         (score ? '<div class="scrap-seal"><b>' + esc(score) + '</b><span>SCORE</span></div>' : '') +
         '<div class="scrap-ticket"><b>' + esc(ticketDay) + '</b><span>' + esc(ticketNo) + '</span></div>' +
-        '<div class="scrap-slip"><small>' + esc(coverPost ? filed + ' / 本期夹页' : '留白 / 等手写') + '</small>' +
-          '<strong>' + esc(coverPost ? coverPost.title : '这一页，等自己写') + '</strong></div>' +
+        '<div class="scrap-slip"><small>写作不是美德，是闲着没事干时的一种选择</small>' +
+          '<strong>这是我朋友拍的！好看吧</strong></div>' +
         '<div class="scrap-note">同样的地方，<br>有人会当作风景，<br>有人会视为背景。</div>' +
         '<svg class="scrap-arrow" viewBox="0 0 52 40" fill="none" aria-hidden="true">' +
           '<path d="M4 34C20 32 34 22 42 6" stroke="#b08857" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"/>' +
