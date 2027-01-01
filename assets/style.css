@@ -685,6 +685,82 @@ main, .footer, .topbar { position: relative; z-index: 1; }
 .heat-legend .h2 { background: #b9dcf5; }
 .heat-legend .h3 { background: #79bce9; }
 
+/* ---------------- HOME CALENDAR & KEYWORD CLOUD ---------------- */
+.tag-filter {
+  display: flex; align-items: center; gap: 10px;
+  margin: 14px 0 4px; padding: 9px 14px;
+  background: #e4f1fb; border-left: 3px solid var(--red);
+  font-size: 12px; color: var(--ink-2);
+}
+.tag-filter[hidden] { display: none; }
+.tag-filter b { color: var(--ink); }
+.tag-filter button {
+  margin-left: auto; border: 1px solid var(--line-hi); background: var(--card);
+  font-family: var(--mono); font-size: 11px; padding: 3px 9px; cursor: pointer; color: var(--ink-2);
+}
+.tag-filter button:hover { border-color: var(--red); color: var(--red); }
+.home-cal {
+  position: relative; margin: 22px 0 30px; padding: 16px 18px 12px;
+  background: var(--card); border: 1px solid var(--ink);
+  border-left: 4px solid var(--red);
+  box-shadow: 5px 5px 0 rgba(23, 33, 47, 0.08);
+}
+.hc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.hc-head-left { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.hc-kicker { font-family: var(--mono); font-size: 9px; letter-spacing: 0.16em; color: var(--ink-3); }
+.hc-title { font-family: var(--mono); font-size: 20px; font-weight: 800; color: var(--ink); }
+.hc-sub { font-size: 11.5px; color: var(--ink-3); }
+.hc-nav { display: flex; gap: 5px; }
+.hc-nav button {
+  border: 1px solid var(--line-hi); background: var(--card); color: var(--ink-2);
+  cursor: pointer; min-width: 28px; height: 26px; font-family: var(--mono); font-size: 14px;
+}
+.hc-nav button:hover { border-color: var(--ink); color: var(--ink); }
+.hc-nav .hc-today { padding: 0 10px; font-family: var(--sans); font-size: 11px; font-weight: 600; }
+.hc-weekdays, .hc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.hc-weekdays { margin-bottom: 4px; }
+.hc-weekdays span { font-family: var(--mono); font-size: 10px; color: var(--ink-3); text-align: center; padding: 2px 0; }
+.hc-cell {
+  position: relative; min-height: 40px; padding: 5px 6px;
+  border: 1px solid rgba(23, 33, 47, 0.09); background: var(--card);
+  font-family: var(--mono);
+}
+.hc-cell.empty { background: transparent; }
+.hc-cell.empty .hc-day { color: #c6c2b8; }
+.hc-day { font-size: 10.5px; color: var(--ink-2); }
+.hc-cell.is-today { outline: 2px solid var(--red); outline-offset: -2px; }
+.hc-cell.has-post { cursor: pointer; }
+.hc-cell.has-post:hover { filter: brightness(0.96); }
+.hc-mark {
+  position: absolute; right: 5px; bottom: 4px; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--red); font-style: normal;
+}
+.hc-cell.heat-1 { background: #e4f1fb; }
+.hc-cell.heat-2 { background: #b9dcf5; }
+.hc-cell.heat-3 { background: #79bce9; }
+.hc-cell.heat-1 .hc-day, .hc-cell.heat-2 .hc-day, .hc-cell.heat-3 .hc-day { color: #123654; }
+.hc-legend { display: flex; justify-content: flex-end; align-items: center; gap: 5px; margin-top: 8px; font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+.hc-legend i { width: 11px; height: 11px; display: inline-block; border: 1px solid rgba(23, 33, 47, 0.09); }
+.hc-legend .h0 { background: var(--card); }
+.hc-legend .h1 { background: #e4f1fb; }
+.hc-legend .h2 { background: #b9dcf5; }
+.hc-legend .h3 { background: #79bce9; }
+.cloud-block { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line-hi); }
+.cloud {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px;
+  padding: 20px 18px; background: var(--card); border: 1px dashed var(--line-hi);
+}
+.cloud-word {
+  border: 0; background: transparent; cursor: pointer;
+  font-family: var(--sans); font-weight: 700; line-height: 1.2;
+  padding: 2px 4px; color: var(--ink);
+  transition: transform 0.15s, color 0.15s, background 0.15s;
+}
+.cloud-word.c-cat { color: #1d78c8; }
+.cloud-word:hover { color: var(--red); transform: translateY(-2px); }
+.cloud-word.on { color: var(--red); background: #e4f1fb; }
+.cloud-word sup { font-family: var(--mono); font-size: 9px; font-weight: 400; color: var(--ink-3); margin-left: 2px; }
+
 /* ---------------- TIMELINE ---------------- */
 .timeline { border-top: 1px solid var(--line-hi); }
 .tl-item {

@@ -111,13 +111,27 @@
 
   // ---------- archive ----------
   var activeCat = "all";
+  var activeTag = "";
   function renderArchive() {
-    var list = posts.filter(function (p) { return activeCat === "all" || p.category === activeCat; });
+    var list = posts.filter(function (p) {
+      if (activeCat !== "all" && p.category !== activeCat) return false;
+      if (activeTag && (p.tags || []).indexOf(activeTag) < 0) return false;
+      return true;
+    });
     var featWrap = document.getElementById("featured-wrap");
     var stream = document.getElementById("stream");
+    var tagBar = document.getElementById("tag-filter");
+    if (activeTag) {
+      tagBar.hidden = false;
+      tagBar.innerHTML = '关键词筛选 <b>#' + esc(activeTag) + '</b> <button type="button" id="tag-clear">清除 ×</button>';
+    } else {
+      tagBar.hidden = true;
+      tagBar.innerHTML = "";
+    }
     if (!list.length) {
       featWrap.innerHTML = "";
-      stream.innerHTML = '<div class="empty-tip">// 这个分类还没有条目</div>';
+      stream.innerHTML = '<div class="empty-tip">// 这个筛选下还没有条目</div>';
+      renderCloud();
       return;
     }
 
@@ -156,6 +170,7 @@
           '<div class="entry-foot">' + tagsHtml(p) + ratingHtml(p) + videoBadgeHtml(p) + backfillHtml(p) + '</div>' +
         '</div></article>';
     }).join("");
+    renderCloud();
   }
 
   // ---------- progress ----------
@@ -178,38 +193,48 @@
   function fmtDate(d) {
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
-  function renderCalendar() {
-    calTitle.textContent = curY + " / " + String(curM + 1).padStart(2, "0");
-    var first = new Date(curY, curM, 1);
+  function heatOf(n) { return n >= 3 ? " heat-3" : (n === 2 ? " heat-2" : (n === 1 ? " heat-1" : "")); }
+  function buildCalCells(y, m, compact) {
+    var first = new Date(y, m, 1);
     var start = (first.getDay() + 6) % 7;
-    var days = new Date(curY, curM + 1, 0).getDate();
-    var prevDays = new Date(curY, curM, 0).getDate();
-    var cells = ["一", "二", "三", "四", "五", "六", "日"].map(function (w) {
+    var days = new Date(y, m + 1, 0).getDate();
+    var prevDays = new Date(y, m, 0).getDate();
+    var cells = compact ? "" : ["一", "二", "三", "四", "五", "六", "日"].map(function (w) {
       return '<div class="cal-weekday">' + w + "</div>";
     }).join("");
     var rows = Math.ceil((start + days) / 7) * 7;
     var todayKey = fmtDate(today);
-    var prefix = curY + "-" + String(curM + 1).padStart(2, "0") + "-";
+    var prefix = y + "-" + String(m + 1).padStart(2, "0") + "-";
     var monthCount = 0;
+    var prefixCls = compact ? "hc-cell" : "cal-cell";
+    var numCls = compact ? "hc-day" : "day-num";
 
     for (var i = 0; i < rows; i++) {
-      if (i < start) {
-        cells += '<div class="cal-cell empty"><span class="day-num">' + (prevDays - start + i + 1) + "</span></div>";
+      var day, key = "", list = [], emptyNum = undefined;
+      if (i < start) { emptyNum = prevDays - start + i + 1; }
+      else if (i - start + 1 > days) { emptyNum = i - start + 1 - days; }
+      else {
+        day = i - start + 1;
+        key = prefix + String(day).padStart(2, "0");
+        list = byDate[key] || [];
+        monthCount += list.length;
+      }
+      if (emptyNum !== undefined) {
+        cells += '<div class="' + prefixCls + ' empty"><span class="' + numCls + '">' + emptyNum + "</span></div>";
         continue;
       }
-      var day = i - start + 1;
-      if (day > days) {
-        cells += '<div class="cal-cell empty"><span class="day-num">' + (day - days) + "</span></div>";
-        continue;
-      }
-      var key = prefix + String(day).padStart(2, "0");
-      var list = byDate[key] || [];
-      monthCount += list.length;
       var n = list.length;
-      var heat = n >= 3 ? " heat-3" : (n === 2 ? " heat-2" : (n === 1 ? " heat-1" : ""));
-      var cls = "cal-cell" + (n ? " has-post" + heat : "") + (key === todayKey ? " is-today" : "");
-      var inner = '<span class="day-num">' + day + "</span>";
-      if (n) {
+      var cls = prefixCls + (n ? " has-post" + heatOf(n) : "") + (key === todayKey ? " is-today" : "");
+      var inner = '<span class="' + numCls + '">' + day + "</span>";
+      if (compact) {
+        if (n) {
+          inner += '<i class="hc-mark">' + (n > 1 ? n : "") + '</i>';
+          cells += '<div class="' + cls + '" data-ids="' + esc(list.map(function (x) { return x.id; }).join(",")) + '" title="' +
+            esc(list.map(function (x) { return x.title; }).join(" / ")) + '">' + inner + "</div>";
+        } else {
+          cells += '<div class="' + cls + '">' + inner + "</div>";
+        }
+      } else if (n) {
         var show = n >= 3 ? 2 : n;
         for (var j = 0; j < show; j++) {
           inner += '<div class="cal-chip" data-id="' + esc(list[j].id) + '" style="--cat-color:' + catOf(list[j]).color + '">' + esc(list[j].title) + "</div>";
@@ -222,8 +247,23 @@
         cells += '<div class="' + cls + '">' + inner + "</div>";
       }
     }
-    calGrid.innerHTML = cells;
-    calSub.textContent = EN_MONTH[curM] + " · " + monthCount + " entries · 色深＝当日篇数";
+    return { html: cells, count: monthCount };
+  }
+  function renderCalendar() {
+    calTitle.textContent = curY + " / " + String(curM + 1).padStart(2, "0");
+    var res = buildCalCells(curY, curM, false);
+    calGrid.innerHTML = res.html;
+    calSub.textContent = EN_MONTH[curM] + " · " + res.count + " entries · 色深＝当日篇数";
+    renderHomeCal();
+  }
+  var hcGrid = document.getElementById("hc-grid");
+  var hcTitle = document.getElementById("hc-title");
+  var hcSub = document.getElementById("hc-sub");
+  function renderHomeCal() {
+    hcTitle.textContent = curY + " / " + String(curM + 1).padStart(2, "0");
+    var res = buildCalCells(curY, curM, true);
+    hcGrid.innerHTML = res.html;
+    hcSub.textContent = EN_MONTH[curM] + " · " + res.count + " 篇 · 点格子读当天";
   }
 
   // ---------- timeline ----------
@@ -239,6 +279,37 @@
         '<div><h3 class="tl-title">' + esc(p.title) + '</h3>' +
         '<p class="tl-excerpt">' + esc(p.excerpt) + '</p>' +
         '<div class="tl-meta"><span class="cat-badge">' + c.label + '</span>' + tagsHtml(p, 4) + back + "</div></div></article>";
+    }).join("");
+  }
+
+  // ---------- keyword cloud ----------
+  function renderCloud() {
+    var el = document.getElementById("cloud");
+    var map = {};
+    function add(word, kind, key, weight) {
+      if (!word) return;
+      if (!map[word]) map[word] = { word: word, kind: kind, key: key, score: 0, count: 0 };
+      map[word].score += weight;
+      map[word].count += 1;
+    }
+    posts.forEach(function (p) {
+      var c = catOf(p);
+      var catWord = c.label.split("/")[1] ? c.label.split("/")[1].trim() : c.label;
+      add(catWord, "cat", p.category, 2.2);
+      (p.tags || []).forEach(function (t, idx) { add(t, "tag", t, idx === 0 ? 1.6 : 1.2); });
+    });
+    var arr = Object.keys(map).map(function (k) { return map[k]; })
+      .sort(function (a, b) { return b.score - a.score || a.word.localeCompare(b.word, "zh"); });
+    if (!arr.length) { el.innerHTML = '<div class="empty-tip">// 标签攒多了，这里会热闹起来</div>'; return; }
+    var max = arr[0].score, min = arr[arr.length - 1].score;
+    el.innerHTML = arr.map(function (w) {
+      var ratio = max === min ? 0.5 : (w.score - min) / (max - min);
+      var size = 13 + Math.round(ratio * 13);
+      var tone = w.kind === "cat" ? "c-cat" : "c-tag";
+      var on = (w.kind === "cat" && activeCat === w.key && !activeTag) || (w.kind === "tag" && activeTag === w.word);
+      return '<button type="button" class="cloud-word ' + tone + (on ? " on" : "") + '" data-kind="' + w.kind +
+        '" data-key="' + esc(w.key) + '" style="font-size:' + size + 'px">' + esc(w.word) +
+        '<sup>' + w.count + '</sup></button>';
     }).join("");
   }
 
@@ -333,6 +404,40 @@
   document.getElementById("cal-today").addEventListener("click", function () {
     curY = today.getFullYear(); curM = today.getMonth(); renderCalendar();
   });
+  hcGrid.addEventListener("click", function (e) {
+    var cell = e.target.closest(".hc-cell.has-post");
+    if (!cell) return;
+    var ids = cell.dataset.ids.split(",");
+    var idx = parseInt(cell.dataset.idx || "0", 10);
+    cell.dataset.idx = String((idx + 1) % ids.length);
+    openPost(ids[idx]);
+  });
+  document.getElementById("hc-prev").addEventListener("click", function () {
+    curM--; if (curM < 0) { curM = 11; curY--; } renderCalendar();
+  });
+  document.getElementById("hc-next").addEventListener("click", function () {
+    curM++; if (curM > 11) { curM = 0; curY++; } renderCalendar();
+  });
+  document.getElementById("hc-today").addEventListener("click", function () {
+    curY = today.getFullYear(); curM = today.getMonth(); renderCalendar();
+  });
+  document.getElementById("cloud").addEventListener("click", function (e) {
+    var b = e.target.closest(".cloud-word");
+    if (!b) return;
+    activeTag = "";
+    if (b.dataset.kind === "cat") {
+      activeCat = b.dataset.key;
+      document.querySelectorAll(".filter").forEach(function (x) { x.classList.toggle("active", x.dataset.cat === activeCat); });
+    } else {
+      activeTag = b.dataset.key;
+    }
+    setView("archive");
+    renderArchive();
+    document.getElementById("home-cal").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  document.getElementById("tag-filter").addEventListener("click", function (e) {
+    if (e.target.id === "tag-clear") { activeTag = ""; renderArchive(); }
+  });
 
   var navItems = document.querySelectorAll(".nav-item");
   function setView(v) {
@@ -345,6 +450,7 @@
   document.querySelectorAll(".filter").forEach(function (b) {
     b.addEventListener("click", function () {
       activeCat = b.dataset.cat;
+      activeTag = "";
       document.querySelectorAll(".filter").forEach(function (x) { x.classList.toggle("active", x === b); });
       setView("archive");
       renderArchive();

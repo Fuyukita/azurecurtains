@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>蔚蓝窗帘 · 个人存档册</title>
   <meta name="description" content="游戏、动漫与偶尔的念头。有灵感才记，补写也放回那一天。">
-  <link rel="stylesheet" href="assets/style.css?v=15">
+  <link rel="stylesheet" href="assets/style.css?v=16">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body data-ncm-type="0" data-ncm-id="">
@@ -63,8 +63,35 @@
             <i></i>
             <span class="ch-meta">FILED BY ORIGINAL DATE</span>
           </div>
+          <div class="tag-filter" id="tag-filter" hidden></div>
+          <div class="home-cal" id="home-cal">
+            <div class="hc-head">
+              <div class="hc-head-left">
+                <span class="hc-kicker">MONTHLY HEATMAP</span>
+                <b class="hc-title" id="hc-title">2027 / 01</b>
+                <span class="hc-sub" id="hc-sub">色深＝当日篇数</span>
+              </div>
+              <div class="hc-nav">
+                <button id="hc-prev" title="上个月">‹</button>
+                <button id="hc-today" class="hc-today" title="回到本月">本月</button>
+                <button id="hc-next" title="下个月">›</button>
+              </div>
+            </div>
+            <div class="hc-weekdays"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+            <div class="hc-grid" id="hc-grid"></div>
+            <div class="hc-legend"><span>少</span><i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><span>多</span></div>
+          </div>
           <div id="featured-wrap"></div>
           <div class="stream" id="stream"></div>
+          <div class="cloud-block" id="cloud-block">
+            <div class="chapter-head">
+              <span class="ch-no">05</span>
+              <span class="ch-title">关键词</span>
+              <i></i>
+              <span class="ch-meta">CLICK TO FILTER</span>
+            </div>
+            <div class="cloud" id="cloud"></div>
+          </div>
         </div>
 
         <div class="view" id="view-calendar">
@@ -181,6 +208,6 @@
   ]
   </script>
   <script src="assets/data.js"></script>
-  <script src="assets/app.js?v=16"></script>
+  <script src="assets/app.js?v=17"></script>
 </body>
 </html>
