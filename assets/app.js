@@ -457,7 +457,7 @@
     });
   });
 
-  // ---------- netease cloud music corner ----------
+  // ---------- netease cloud music corner (自绘播放器：完整显示、播完即停) ----------
   (function musicCorner() {
     var corner = document.getElementById("music-corner");
     var toggle = document.getElementById("music-toggle");
@@ -465,44 +465,116 @@
     var slot = document.getElementById("music-slot");
     var listEl = document.getElementById("music-list");
     var close = document.getElementById("music-close");
-    var type = document.body.getAttribute("data-ncm-type") || "0";
-    var id = (document.body.getAttribute("data-ncm-id") || "").trim();
-    var mq = window.matchMedia("(max-width: 720px)");
+    var panel = document.getElementById("music-player");
+    var cover = document.getElementById("mp-cover");
+    var titleEl = document.getElementById("mp-title");
+    var artistEl = document.getElementById("mp-artist");
+    var playBtn = document.getElementById("mp-play");
+    var seek = document.getElementById("mp-seek");
+    var timeEl = document.getElementById("mp-time");
+    var linkEl = document.getElementById("mp-link");
     var songs = [];
     try {
       songs = JSON.parse(document.getElementById("ncm-songs").textContent) || [];
     } catch (e) { songs = []; }
-    var activeSong = null;
+    var audio = new Audio();
+    audio.preload = "none";
+    audio.loop = false;
+    var current = null;
+    var fallbackTried = false;
 
     function esc(s) {
       return String(s || "").replace(/[&<>"']/g, function (c) {
         return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
       });
     }
-    function playerSrc(t, sid) {
-      var host = mq.matches
-        ? "https://music.163.com/m/outchain/player"
-        : "https://music.163.com/outchain/player";
-      var param = (t === "2" || t === "3") ? "id" : "ids";
-      return host + "?" + param + "=" + encodeURIComponent(sid) + "&type=" + encodeURIComponent(t);
+    function fmt(sec) {
+      if (!isFinite(sec) || sec < 0) return "0:00";
+      var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+      return m + ":" + (s < 10 ? "0" : "") + s;
+    }
+    function setPlayingUI(on) {
+      corner.classList.toggle("playing", !!on);
+      playBtn.textContent = on ? "‖" : "▶";
+      playBtn.setAttribute("aria-label", on ? "暂停" : "播放");
+    }
+    function syncActive() {
+      if (!listEl) return;
+      listEl.querySelectorAll(".music-track").forEach(function (b) {
+        b.classList.toggle("on", !!current && b.getAttribute("data-id") === String(current.id));
+      });
     }
     function stop() {
-      slot.innerHTML = "";
-      corner.classList.remove("playing");
-      if (activeSong) { activeSong.classList.remove("on"); activeSong = null; }
+      audio.pause();
+      current = null;
+      audio.removeAttribute("src");
+      try { audio.load(); } catch (e) {}
+      panel.hidden = true;
+      setPlayingUI(false);
+      seek.value = 0;
+      timeEl.textContent = "0:00 / 0:00";
+      syncActive();
     }
-    function playTrack(sid, btn) {
-      slot.innerHTML = "";
-      if (activeSong) activeSong.classList.remove("on");
-      activeSong = btn;
-      btn.classList.add("on");
-      var frame = document.createElement("iframe");
-      frame.src = playerSrc("2", sid);
-      frame.title = "网易云音乐外链播放器";
-      frame.setAttribute("frameborder", "0");
-      slot.appendChild(frame);
-      corner.classList.add("playing");
+    function loadSource(s, useFallback) {
+      fallbackTried = !!useFallback;
+      audio.src = (!useFallback && s.src)
+        ? s.src
+        : "https://music.163.com/song/media/outer/url?id=" + encodeURIComponent(s.id) + ".mp3";
+      audio.play().then(function () { setPlayingUI(true); }).catch(function () {
+        setPlayingUI(false);
+      });
     }
+    function playTrack(s, btn) {
+      if (current && String(current.id) === String(s.id)) {
+        if (audio.paused) audio.play().catch(function () { setPlayingUI(false); });
+        else audio.pause();
+        return;
+      }
+      current = s;
+      slot.innerHTML = "";
+      panel.hidden = false;
+      cover.src = s.pic || "";
+      cover.alt = s.name || "";
+      titleEl.textContent = s.name || "";
+      artistEl.textContent = s.artist || "";
+      linkEl.href = "https://music.163.com/song?id=" + encodeURIComponent(s.id);
+      seek.value = 0;
+      timeEl.textContent = "0:00 / 0:00";
+      syncActive();
+      loadSource(s, false);
+    }
+    audio.addEventListener("playing", function () { setPlayingUI(true); });
+    audio.addEventListener("pause", function () { setPlayingUI(false); });
+    audio.addEventListener("ended", function () {
+      // 播完一遍就停，不循环、也不自动切下一首
+      setPlayingUI(false);
+      try { audio.currentTime = 0; } catch (e) {}
+      seek.value = 0;
+      timeEl.textContent = "0:00 / " + fmt(audio.duration);
+    });
+    audio.addEventListener("loadedmetadata", function () {
+      timeEl.textContent = "0:00 / " + fmt(audio.duration);
+    });
+    audio.addEventListener("timeupdate", function () {
+      if (!isFinite(audio.duration) || audio.duration <= 0) return;
+      seek.value = Math.round(audio.currentTime / audio.duration * 100);
+      timeEl.textContent = fmt(audio.currentTime) + " / " + fmt(audio.duration);
+    });
+    audio.addEventListener("error", function () {
+      if (!current) return;
+      if (!fallbackTried) { loadSource(current, true); return; }
+      setPlayingUI(false);
+      slot.innerHTML = '<div class="music-empty">音频暂时加载失败，点右上角 ↗ 去网易云听。</div>';
+    });
+    playBtn.addEventListener("click", function () {
+      if (!current) return;
+      if (audio.paused) audio.play().catch(function () { setPlayingUI(false); });
+      else audio.pause();
+    });
+    seek.addEventListener("input", function () {
+      if (!isFinite(audio.duration) || audio.duration <= 0) return;
+      audio.currentTime = (Number(seek.value) / 100) * audio.duration;
+    });
     function renderList() {
       if (!listEl || !songs.length) return;
       listEl.innerHTML = songs.map(function (s, i) {
@@ -515,30 +587,23 @@
       listEl.addEventListener("click", function (e) {
         var btn = e.target.closest(".music-track");
         if (!btn) return;
-        playTrack(btn.getAttribute("data-id"), btn);
+        var sid = btn.getAttribute("data-id");
+        var s = songs.find(function (x) { return String(x.id) === sid; });
+        if (s) playTrack(s, btn);
       });
     }
-    function loadFrame() {
-      if (songs.length) {
-        slot.innerHTML = '<div class="music-empty">从下面挑一首。<br>不点就不会响。</div>';
-        return;
-      }
-      if (!id) {
-        slot.innerHTML = '<div class="music-empty">还没配置歌单。<br>把网易云歌单链接发我就行。</div>';
-        return;
-      }
-      var frame = document.createElement("iframe");
-      frame.src = playerSrc(type, id);
-      frame.title = "网易云音乐外链播放器";
-      frame.setAttribute("frameborder", "0");
-      slot.appendChild(frame);
-      corner.classList.add("playing");
+    function showIdle() {
+      if (current) return;
+      slot.innerHTML = songs.length
+        ? '<div class="music-empty">点一首才开始播放。<br>放完一遍就停，不会自动循环。</div>'
+        : '<div class="music-empty">还没有曲目。<br>把网易云歌曲链接发我就行。</div>';
+      panel.hidden = true;
     }
     toggle.addEventListener("click", function () {
       var isOpen = drawer.classList.toggle("open");
       drawer.setAttribute("aria-hidden", isOpen ? "false" : "true");
       corner.classList.toggle("on", isOpen);
-      if (isOpen) loadFrame();
+      if (isOpen) showIdle();
       else stop();
     });
     close.addEventListener("click", function () {
@@ -547,16 +612,6 @@
       corner.classList.remove("on");
       stop();
     });
-    function onBreakpoint() {
-      var frame = slot.querySelector("iframe");
-      if (!frame) return;
-      var want = activeSong
-        ? playerSrc("2", activeSong.getAttribute("data-id"))
-        : playerSrc(type, id);
-      if (want && frame.getAttribute("src") !== want) frame.setAttribute("src", want);
-    }
-    if (mq.addEventListener) mq.addEventListener("change", onBreakpoint);
-    else if (mq.addListener) mq.addListener(onBreakpoint);
     renderList();
   })();
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>蔚蓝窗帘 · 个人存档册</title>
   <meta name="description" content="游戏、动漫与偶尔的念头。有灵感才记，补写也放回那一天。">
-  <link rel="stylesheet" href="assets/style.css?v=a44fceea">
+  <link rel="stylesheet" href="assets/style.css?v=4be497f7">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body data-ncm-type="0" data-ncm-id="">
@@ -191,9 +191,22 @@
         <span>BGM / 网易云音乐</span>
         <button class="music-close" id="music-close" title="收起">×</button>
       </div>
+      <div class="music-player" id="music-player" hidden>
+        <img class="mp-cover" id="mp-cover" alt="" loading="lazy">
+        <div class="mp-main">
+          <div class="mp-title" id="mp-title"></div>
+          <div class="mp-artist" id="mp-artist"></div>
+          <div class="mp-ctrl">
+            <button class="mp-play" id="mp-play" type="button" title="播放 / 暂停">▶</button>
+            <input class="mp-seek" id="mp-seek" type="range" min="0" max="100" value="0" aria-label="播放进度">
+            <span class="mp-time" id="mp-time">0:00 / 0:00</span>
+          </div>
+        </div>
+        <a class="mp-link" id="mp-link" href="#" target="_blank" rel="noopener" title="在网易云打开">↗</a>
+      </div>
       <div class="music-slot" id="music-slot"></div>
       <div class="music-list" id="music-list"></div>
-      <div class="music-hint" id="music-hint">点一首才加载 · 收起即停 · 换歌找我</div>
+      <div class="music-hint" id="music-hint">点一首才播放 · 放完即停 · 收起即停</div>
     </div>
     <button class="music-toggle" id="music-toggle" title="打开音乐（不自动播放）">
       <span class="vinyl"><i></i></span>
@@ -219,16 +232,52 @@
 
   <script type="application/json" id="ncm-songs">
   [
-    {"id":"1409926323","name":"Louie Louie","artist":"The Kingsmen"},
-    {"id":"3561707","name":"You Really Got Me","artist":"The Kinks"},
-    {"id":"22664764","name":"メトロノーム","artist":"toe"},
-    {"id":"1993095199","name":"Reverie","artist":"Polyphia"},
-    {"id":"642458","name":"まきばアリス！","artist":"坂本真綾"},
-    {"id":"1634108","name":"Красно-желтые дни","artist":"Кино"}
+    {
+      "id": "1409926323",
+      "name": "Louie Louie",
+      "artist": "The Kingsmen",
+      "pic": "https://p1.music.126.net/HMUP-pHtkTIVm3HO71HWpA==/109951164552580714.jpg?param=120y120",
+      "src": "https://m10.music.126.net/20270102000447/3102f58c2af9ae6e4c07b807e50b9de5/ymusic/0f5b/510c/0f0c/818a8e2e3affedc8399d8f4f4bef490f.mp3?vuutv=/d6zirPnTxaMesi8A7GaSTLqYc8kcw2fXl9eaKWmtlZ7eICOxMN7/rRW7XCMseOi+76T950+ulvF/W5Cm9P8z7tNtnScW9UhGUnqUtGoHko=&cdntag=bWFyaz1vc193ZWIscXVhbGl0eV9zdGFuZGFyZA"
+    },
+    {
+      "id": "3561707",
+      "name": "You Really Got Me",
+      "artist": "The Kinks",
+      "pic": "https://p1.music.126.net/4Z0EIT5g5elb3E4u144qMg==/109951172626682918.jpg?param=120y120",
+      "src": "https://m801.music.126.net/20270102000447/f0e3e7c035a7acc57fa76eef5d0f50c0/jdymusic/obj/wo3DlMOGwrbDjj7DisKw/44732515355/68f8/b1ab/b354/b0f4f7790a34e9cd5715f16b369b60ae.mp3?vuutv=1ch+8O2L/IAjkWYWyATFFEb19mNihS/qicuLwEAJq+Bg5OU/dUy8guZMk3u3HWuXpQVZ/FN0oLdznDE5YFqQtiC41mia7fdaEUcoON5eQfk=&cdntag=bWFyaz1vc193ZWIscXVhbGl0eV9zdGFuZGFyZA"
+    },
+    {
+      "id": "22664764",
+      "name": "メトロノーム",
+      "artist": "toe",
+      "pic": "https://p1.music.126.net/OCGkWiz6uCfzKa6qktmOBw==/109951170480170749.jpg?param=120y120",
+      "src": "https://m701.music.126.net/20270102000447/10dd6bd39d0f54ed26660131ca38e870/jdymusic/obj/wo3DlMOGwrbDjj7DisKw/29554525855/ce39/6038/51fc/5a0ee17e504d25b2240ab940467b0f67.mp3?vuutv=eeXF3+ub61GASJN9zLxgYu/e8i1LunCnGE8O75PrTY3t7iWWxPTlxksooHdWwhZIF4FQD0MLRUjstw8fiRA0H5P1WVJvY5wQwdziU7VWXCU=&cdntag=bWFyaz1vc193ZWIscXVhbGl0eV9zdGFuZGFyZA"
+    },
+    {
+      "id": "1993095199",
+      "name": "Reverie",
+      "artist": "Polyphia",
+      "pic": "https://p1.music.126.net/0wyvdntFvyQRKH3pW7fkKw==/109951172616396817.jpg?param=120y120",
+      "src": "https://m801.music.126.net/20270102000447/63f6267f1affe8b515fc450f46da4b7d/jdymusic/obj/wo3DlMOGwrbDjj7DisKw/21280937695/738e/8e92/f726/d695735af0e1b6c38b10ef6949979554.mp3?vuutv=fbDsjTXomj25ovYwj8OHOQD62NuFcQaorGVt9jE4Hi/cYt+ucHuFWHW0adwVeqZznqSgcRCYHwCxLvwce9XMLnoOHYvw6aqtbykTgNzXxKc=&cdntag=bWFyaz1vc193ZWIscXVhbGl0eV9zdGFuZGFyZA"
+    },
+    {
+      "id": "642458",
+      "name": "まきばアリス！",
+      "artist": "坂本真綾",
+      "pic": "https://p1.music.126.net/QrbFE7aQAW8BLGo7WEp1pA==/109951170423342830.jpg?param=120y120",
+      "src": "https://m801.music.126.net/20270102000447/4a10e1cd9956e4d85b4c76294b82476b/jdymusic/obj/wo3DlMOGwrbDjj7DisKw/57885207342/1bfd/37db/eff0/79aec6c33fc21ae949a92f45b996b276.mp3?vuutv=F9PLM/ibj7SGPKfV3VoOw0pevKwueLlhjFDWz45OXfUays76IiuxY4BTbH2BLpRkOcYBN6BIHkkwhr6OdBffYgQzPxrRnlzlRWv6A8t0Bt8=&cdntag=bWFyaz1vc193ZWIscXVhbGl0eV9zdGFuZGFyZA"
+    },
+    {
+      "id": "1634108",
+      "name": "Красно-желтые дни",
+      "artist": "Кино",
+      "pic": "https://p1.music.126.net/8nkJkyEA4LrMSdkye4CQzA==/109951170118022287.jpg?param=120y120",
+      "src": "https://m801.music.126.net/20270102000447/0ca412693446e81d97b6d8f0bc40faab/jdymusic/obj/wo3DlMOGwrbDjj7DisKw/45716995537/000c/ab48/986a/83a5ed44ba2c73230ceab713e2444a59.mp3?vuutv=zrvc4rbw+/9m4ElYiGJAmnahn5BfcNWEugNGjJpitGORrfap0qVvKq86ZKgx97ysNaCeZ6DeeaeWtvr3OhysUI6YzezB0HKfo90mB8oDBn8=&cdntag=bWFyaz1vc193ZWIscXVhbGl0eV9zdGFuZGFyZA"
+    }
   ]
   </script>
   <script src="assets/data.js?v=98670226"></script>
-  <script src="assets/app.js?v=9b26b425"></script>
+  <script src="assets/app.js?v=264cf0af"></script>
   <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </body>
 </html>
