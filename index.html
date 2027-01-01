@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>蔚蓝窗帘 · 个人存档册</title>
   <meta name="description" content="游戏、动漫与偶尔的念头。有灵感才记，补写也放回那一天。">
-  <link rel="stylesheet" href="assets/style.css?v=7bc44a84">
+  <link rel="stylesheet" href="assets/style.css?v=aafdcfd8">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body data-ncm-type="0" data-ncm-id="">
@@ -155,8 +155,8 @@
             <div class="gb-pending">
               <div class="gb-stamp">LETTER BOX · OPEN</div>
               <h2>给我写一封信吧。</h2>
-              <p>这里不挂评论区。想说什么，点开信纸直接写给我，像寄一封信那样就好。</p>
-              <p class="gb-tip">不走第三方，不用注册账号，也没有广告机器人。</p>
+              <p>这里不挂评论区。想说什么，就在下面的信纸上写，写完按「寄出」，像寄一封信那样就好。</p>
+              <p class="gb-tip">不用注册账号，也没有广告机器人。</p>
             </div>
             <div class="letter-paper" id="letter-paper">
               <div class="letter-head">
@@ -164,10 +164,21 @@
                 <span class="letter-stamp">✉ 邮资已付</span>
               </div>
               <p class="letter-lines">不用客套。聊游戏、聊最近在听什么，或者只是打个招呼都行。<br>写完寄出，我读到了会挑一些贴到下面。</p>
-              <div class="letter-actions">
-                <a class="letter-btn" id="letter-send">✉ 提笔写信 ↗</a>
-                <span class="letter-hint" id="letter-hint">信箱地址待装好</span>
-              </div>
+              <form class="letter-form" id="letter-form" novalidate>
+                <label class="letter-row">
+                  <span class="letter-label">署名</span>
+                  <input id="letter-name" type="text" maxlength="40" autocomplete="off" placeholder="怎么写都行，也可以不写">
+                </label>
+                <label class="letter-row letter-row-body">
+                  <span class="letter-label">正文</span>
+                  <textarea id="letter-body" maxlength="3000" placeholder="从这里开始写……"></textarea>
+                </label>
+                <input type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
+                <div class="letter-actions">
+                  <button type="submit" class="letter-btn" id="letter-send">✉ 寄出这封信</button>
+                  <span class="letter-hint" id="letter-hint">信箱地址待装好</span>
+                </div>
+              </form>
             </div>
             <div class="gb-notes-title">贴出来的信 <span>LETTERS ON FILE</span></div>
             <div class="gb-notes" id="gb-notes"></div>
@@ -368,7 +379,7 @@
   ]
   </script>
   <script src="assets/data.js?v=98670226"></script>
-  <script src="assets/app.js?v=f896be4d"></script>
+  <script src="assets/app.js?v=61bfb112"></script>
   <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </body>
 </html>

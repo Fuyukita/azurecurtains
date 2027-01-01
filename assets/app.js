@@ -639,24 +639,78 @@
   // ---------- guestbook: letter box (mailto, no third party) ----------
   function initLetterBox() {
     var cfgEl = document.getElementById("letter-config");
+    var form = document.getElementById("letter-form");
     var btn = document.getElementById("letter-send");
     var hint = document.getElementById("letter-hint");
-    if (!cfgEl || !btn || !hint) return;
+    var nameEl = document.getElementById("letter-name");
+    var bodyEl = document.getElementById("letter-body");
+    if (!cfgEl || !form || !btn || !hint || !nameEl || !bodyEl) return;
+    var cfg = {};
+    try { cfg = JSON.parse(cfgEl.textContent) || {}; } catch (e) {}
     var to = "";
-    try {
-      var b64 = (JSON.parse(cfgEl.textContent) || {}).to_b64 || "";
-      to = b64 ? atob(b64) : "";
-    } catch (e) { to = ""; }
+    try { to = cfg.to_b64 ? atob(cfg.to_b64) : ""; } catch (e) {}
     if (!to || to.indexOf("@") < 0) {
+      btn.disabled = true;
       btn.classList.add("disabled");
-      btn.removeAttribute("href");
       hint.textContent = "信箱地址待装好";
       return;
     }
-    var subject = "给蔚蓝窗帘的一封信";
-    var body = "你好：\n\n\n\n——\n（写完直接寄出就好）";
-    btn.href = "mailto:" + to + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-    hint.textContent = "点开就是写信 · 不发也不催";
+    hint.textContent = "写完直接寄出 · 不发也不催";
+    var key = cfg.web3forms_key || "";
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var body = (bodyEl.value || "").trim();
+      var name = (nameEl.value || "").trim();
+      if (!body) {
+        bodyEl.focus();
+        hint.textContent = "还没写内容呢";
+        return;
+      }
+      var full = body + (name ? "\n\n—— " + name : "");
+      var subject = "给蔚蓝窗帘的一封信" + (name ? " · " + name : "");
+
+      if (key) {
+        btn.disabled = true;
+        btn.textContent = "正在寄出…";
+        hint.textContent = "";
+        fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            access_key: key,
+            subject: subject,
+            message: full,
+            from_name: name || "一位路过的朋友",
+            botcheck: ""
+          })
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          if (d && d.success) {
+            form.reset();
+            btn.textContent = "✉ 已寄出 ✓";
+            hint.textContent = "信已寄到，谢谢你。";
+            setTimeout(function () {
+              btn.textContent = "✉ 寄出这封信";
+              btn.disabled = false;
+            }, 4000);
+          } else {
+            btn.disabled = false;
+            btn.textContent = "✉ 寄出这封信";
+            hint.textContent = "投递没成功，可以再点一次";
+          }
+        }).catch(function () {
+          btn.disabled = false;
+          btn.textContent = "✉ 寄出这封信";
+          hint.textContent = "网络不太顺，稍后再试一次";
+        });
+        return;
+      }
+
+      var mail = "mailto:" + to + "?subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(full);
+      hint.textContent = "已带好正文，在邮件里点发送即可";
+      window.location.href = mail;
+    });
   }
 
   renderArchive();
