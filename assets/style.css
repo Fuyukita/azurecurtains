@@ -219,6 +219,7 @@ main, .footer, .topbar { position: relative; z-index: 1; }
 .hindex.game b { color: var(--blue); }
 .hindex.anime b { color: var(--violet); }
 .hindex.note b { color: var(--orange); }
+.hindex.essay b { color: #3f7d5c; }
 
 /* --- SCRAPBOOK COLLAGE HERO --- */
 .hero-collage { position: relative; min-height: 396px; }

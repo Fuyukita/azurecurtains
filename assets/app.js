@@ -12,7 +12,8 @@
     anime: { label: "ANIME / 动漫", color: "#6f46d6", mon: "DEC" },
     movie: { label: "MOVIE / 电影", color: "#2d8a8a", mon: "DEC" },
     book:  { label: "BOOK / 书",   color: "#c94a3f", mon: "DEC" },
-    note:  { label: "NOTE / 感悟",  color: "#c96a2b", mon: "DEC" }
+    note:  { label: "NOTE / 感悟",  color: "#c96a2b", mon: "DEC" },
+    essay: { label: "ESSAY / 杂谈", color: "#3f7d5c", mon: "DEC" }
   };
   var MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
   function catOf(p) { return CAT[p.category] || CAT.note; }
@@ -48,7 +49,7 @@
   }
 
   // ---------- stats & header ----------
-  var counts = { all: posts.length, game: 0, anime: 0, note: 0 };
+  var counts = { all: posts.length, game: 0, anime: 0, movie: 0, book: 0, note: 0, essay: 0 };
   posts.forEach(function (p) { if (counts[p.category] !== undefined) counts[p.category]++; });
   document.getElementById("top-counter").textContent =
     "VOL.2026 / " + String(posts.length).padStart(3, "0");
@@ -56,7 +57,8 @@
     '<div class="hindex all"><b>' + String(counts.all).padStart(2, "0") + '</b><span>总归档</span></div>' +
     '<div class="hindex game"><b>' + String(counts.game).padStart(2, "0") + '</b><span>游戏</span></div>' +
     '<div class="hindex anime"><b>' + String(counts.anime).padStart(2, "0") + '</b><span>动漫</span></div>' +
-    '<div class="hindex note"><b>' + String(counts.note).padStart(2, "0") + '</b><span>感悟</span></div>';
+    '<div class="hindex note"><b>' + String(counts.note).padStart(2, "0") + '</b><span>感悟</span></div>' +
+    '<div class="hindex essay"><b>' + String(counts.essay).padStart(2, "0") + '</b><span>杂谈</span></div>';
   document.querySelectorAll("[data-count]").forEach(function (el) {
     el.textContent = counts[el.dataset.count] || 0;
   });
@@ -656,7 +658,23 @@
       return;
     }
     hint.textContent = "写完直接寄出 · 不发也不催";
+    var endpoint = cfg.formspree_endpoint || "";
     var key = cfg.web3forms_key || "";
+
+    function markSent() {
+      form.reset();
+      btn.textContent = "✉ 已寄出 ✓";
+      hint.textContent = "信已寄到，谢谢你。";
+      setTimeout(function () {
+        btn.textContent = "✉ 寄出这封信";
+        btn.disabled = false;
+      }, 4000);
+    }
+    function markFailed(msg) {
+      btn.disabled = false;
+      btn.textContent = "✉ 寄出这封信";
+      hint.textContent = msg;
+    }
 
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -669,6 +687,29 @@
       }
       var full = body + (name ? "\n\n—— " + name : "");
       var subject = "给蔚蓝窗帘的一封信" + (name ? " · " + name : "");
+
+      if (endpoint) {
+        btn.disabled = true;
+        btn.textContent = "正在寄出…";
+        hint.textContent = "";
+        fetch(endpoint, {
+          method: "POST",
+          headers: { "Accept": "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: name || "一位路过的朋友",
+            _subject: subject,
+            message: full,
+            _gotcha: ""
+          })
+        }).then(function (r) {
+          return r.json().then(function (d) { return { ok: r.ok && d.ok !== false }; });
+        }).then(function (res) {
+          if (res.ok) markSent(); else markFailed("投递没成功，可以再点一次");
+        }).catch(function () {
+          markFailed("网络不太顺，稍后再试一次");
+        });
+        return;
+      }
 
       if (key) {
         btn.disabled = true;
@@ -685,23 +726,10 @@
             botcheck: ""
           })
         }).then(function (r) { return r.json(); }).then(function (d) {
-          if (d && d.success) {
-            form.reset();
-            btn.textContent = "✉ 已寄出 ✓";
-            hint.textContent = "信已寄到，谢谢你。";
-            setTimeout(function () {
-              btn.textContent = "✉ 寄出这封信";
-              btn.disabled = false;
-            }, 4000);
-          } else {
-            btn.disabled = false;
-            btn.textContent = "✉ 寄出这封信";
-            hint.textContent = "投递没成功，可以再点一次";
-          }
+          if (d && d.success) markSent();
+          else markFailed("投递没成功，可以再点一次");
         }).catch(function () {
-          btn.disabled = false;
-          btn.textContent = "✉ 寄出这封信";
-          hint.textContent = "网络不太顺，稍后再试一次";
+          markFailed("网络不太顺，稍后再试一次");
         });
         return;
       }
