@@ -1175,7 +1175,10 @@ main, .footer, .topbar { position: relative; z-index: 1; }
 .reader .body th, .reader .body td {
   border: 1px solid var(--line-hi); padding: 9px 12px; text-align: left; vertical-align: top;
 }
-.reader .body th { background: #dfedf8; color: var(--ink); font-weight: 700; }
+.reader .body th {
+  background: #cbe3f7; color: var(--ink); font-weight: 700;
+  border-bottom: 2px solid var(--blue); letter-spacing: 0.02em;
+}
 .reader .body tr:nth-child(even) td { background: #f7fbfe; }
 .reader .body .fs-big { font-size: 1.28em; font-weight: 600; line-height: 1.8; }
 .reader .body .fs-small { font-size: 0.84em; color: var(--ink-3); }
