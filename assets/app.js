@@ -442,9 +442,33 @@
   });
 
   var navItems = document.querySelectorAll(".nav-item");
+  var giscusLoaded = false;
+  function loadGiscus() {
+    if (giscusLoaded) return;
+    var mount = document.getElementById("giscus-mount");
+    if (!mount) return;
+    giscusLoaded = true;
+    var s = document.createElement("script");
+    s.src = "https://giscus.app/client.js";
+    s.setAttribute("data-repo", "Fuyukita/azurecurtains");
+    s.setAttribute("data-repo-id", "R_kgDOWpQeHA");
+    s.setAttribute("data-category", "General");
+    s.setAttribute("data-category-id", "DIC_kwDOWpQeHM4DO-Uq");
+    s.setAttribute("data-mapping", "pathname");
+    s.setAttribute("data-strict", "0");
+    s.setAttribute("data-reactions-enabled", "1");
+    s.setAttribute("data-emit-metadata", "0");
+    s.setAttribute("data-input-position", "bottom");
+    s.setAttribute("data-theme", "preferred_color_scheme");
+    s.setAttribute("data-lang", "zh-CN");
+    s.setAttribute("crossorigin", "anonymous");
+    s.async = true;
+    mount.appendChild(s);
+  }
   function setView(v) {
     navItems.forEach(function (x) { x.classList.toggle("active", x.dataset.view === v); });
     document.querySelectorAll(".view").forEach(function (s) { s.classList.toggle("active", s.id === "view-" + v); });
+    if (v === "guestbook") loadGiscus();
   }
   navItems.forEach(function (a) {
     a.addEventListener("click", function () { setView(a.dataset.view); });
